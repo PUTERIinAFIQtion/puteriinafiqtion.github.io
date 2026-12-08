@@ -161,6 +161,8 @@ async function kirimAntrean(paksa) {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(300000, 60000 + r.dataUrl.length / 3));
       const body = { action: 'upload', guestId: r.gid, name: r.name || '', source: r.source || 'kamera', dataUrl: r.dataUrl, uploadId: r.uid, diambil: r.diambil || 0 };
       if (r.k) body.k = r.k;
+      if (r.ps) body.ps = r.ps;   // kamera panitia (8 Des 2026): sesi/kode panitia, tanpa link rahasia tamu
+      if (r.pk) body.pk = r.pk;
       try {
         const resp = await fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl.signal });
         j = await resp.json();
