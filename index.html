@@ -718,6 +718,7 @@
             <button id="admOut" class="link-btn" type="button">Keluar</button>
           </div>
           <div class="adm-tools">
+            <button class="btn btn-primary btn-sm" id="admKamera" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Buka kamera panitia <small>(<span id="admKameraInfo"></span>)</small></button>
             <a class="btn btn-ghost btn-sm" href="#live">Buka slideshow layar</a>
           </div>
           <details class="adm-akses" id="admTamu" hidden>
@@ -1071,8 +1072,20 @@ async function apiPost(body){
 const KEY = 'kamera_tamu_afiq_puteri';
 const PKEY = KEY + '_antrian_v2';
 const FKEY = KEY + '_pilihan_v2';
-const guest = store.get(KEY) || { id: uid(), name: '' };
-store.set(KEY, guest);
+const AKEY = KEY + '_admin';
+/* Kamera panitia (8 Des 2026): HP yang sudah masuk lewat link panitia memotret atas nama panitia.
+   ID kamera & jatah dari server (per kode panitia, bukan per HP), tanpa link rahasia tamu, nama bisa diganti tiap halaman dibuka.
+   Jatah tamu di HP ini tidak terpakai. Keluar dari halaman panitia = kembali jadi kamera tamu biasa. */
+const PAN = (() => {
+  const a = store.get(AKEY), km = a && a.kamera;
+  return km && /^pan-[0-9a-f]{32}$/.test(km.gid || '')
+    ? { on: true, gid: km.gid, max: Number(km.max) || 0, used: Number(km.used) || 0, k: km.k || '', nama: a.nama || 'Panitia', sesi: a.sesi || '', key: a.key || '' }
+    : { on: false, max: 0, used: 0 };
+})();
+const PNKEY = KEY + '_panitia_nama';
+const guest = PAN.on ? { id: PAN.gid, name: store.get(PNKEY) || PAN.nama } : (store.get(KEY) || { id: uid(), name: '' });
+if (!PAN.on) store.set(KEY, guest);
+function simpanPan(){ const a = store.get(AKEY); if (a && a.kamera) { a.kamera.used = PAN.used; a.kamera.max = PAN.max; store.set(AKEY, a); } }
 
 /* ================= LINK RAHASIA TAMU (?k=...) =================
    QR meja & link undangan memuat ?k=KUNCI. Kunci disimpan di HP, jadi dibuka lagi dari riwayat/layar utama tetap jalan.
@@ -1096,7 +1109,7 @@ const TAMU = { kunci: '', ditolak: false, dariLink: false, cadangan: '' };
 {
   const q = String(new URLSearchParams(location.search).get('k') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   let simpan = ''; try { simpan = localStorage.getItem(KKEY) || ''; } catch(e){}
-  TAMU.kunci = q.length >= 8 ? q : simpan;
+  TAMU.kunci = q.length >= 8 ? q : (simpan || (PAN.on ? PAN.k : ''));
   // Kunci dari link baru disimpan SETELAH server menerimanya (kunciSah): link undangan lama tidak boleh menimpa kunci benar di HP ini.
   TAMU.dariLink = q.length >= 8 && q !== simpan;
   TAMU.cadangan = TAMU.dariLink ? simpan : '';
@@ -1171,7 +1184,7 @@ function cekHariH(){
   if (C.maxTotal > C.maxShots && C.acaraMulai && Date.now() + (C.skew || 0) >= C.acaraMulai) C.maxShots = C.maxTotal;
 }
 const praHariH = () => C.maxTotal > C.maxShots && C.acaraMulai > Date.now() + (C.skew || 0);
-const sisaKirim = () => C.maxShots - S.used - S.pending;
+const sisaKirim = () => PAN.on ? (PAN.max ? PAN.max - PAN.used - S.pending : 9999) : C.maxShots - S.used - S.pending;
 const left = () => Math.max(0, sisaKirim() - S.items.filter(i => i.state === 'fail' && !i.tolak).length);
 
 function applyConfig(){
@@ -1305,9 +1318,13 @@ function render(){
   cekHariH();
   const l = left();
   $('left').textContent = l;
-  $('leftUp').textContent = l > 0 && l < C.maxShots ? l + 1 : '';
-  $('leftDn').textContent = l > 0 ? l - 1 : '';
-  $('leftLabel').textContent = l + ' dari ' + C.maxShots + ' jepretan tersisa' + (praHariH() ? ' · ' + (C.maxTotal - C.maxShots) + ' lagi dibuka di hari H' : '');
+  const tanpaBatas = PAN.on && !PAN.max, cap = PAN.on ? PAN.max : C.maxShots;
+  if (tanpaBatas) $('left').textContent = '∞';
+  $('leftUp').textContent = !tanpaBatas && l > 0 && l < cap ? l + 1 : '';
+  $('leftDn').textContent = !tanpaBatas && l > 0 ? l - 1 : '';
+  $('leftLabel').textContent = tanpaBatas ? 'Kamera panitia · tanpa batas'
+    : PAN.on ? 'Kamera panitia · ' + l + ' dari ' + cap + ' jepretan tersisa hari ini'
+    : l + ' dari ' + C.maxShots + ' jepretan tersisa' + (praHariH() ? ' · ' + (C.maxTotal - C.maxShots) + ' lagi dibuka di hari H' : '');
   const off = closed() || l <= 0;
   ['btnCam','btnSelfie','btnGal','btnBooth'].forEach(id => $(id).disabled = off);
   $('btnGal').hidden = !C.allowGallery;
@@ -2023,7 +2040,7 @@ function savePending(){
   const perlu = i => i.state !== 'done' && (!i.tolak || i.simpan) && !!i.dataUrl;
   // gid/name/k/diambil ikut disimpan: service worker (sw.js) mengirim catatan ini sendiri saat halaman sudah ditutup
   const rek = i => ({ id: i.id, uid: i.uid, dataUrl: i.dataUrl, source: i.source, tolak: !!i.tolak, simpan: !!i.simpan,
-    gid: guest.id, name: guest.name, k: TAMU.kunci || '', diambil: i.diambil || 0 });
+    gid: guest.id, name: guest.name, k: TAMU.kunci || '', diambil: i.diambil || 0, ps: PAN.on ? PAN.sesi : '', pk: PAN.on ? PAN.key : '' });
   const kerja = [], kena = [];
   S.items.forEach(i => {
     const mau = perlu(i) ? (i.tolak ? 't' : 'a') : '';
@@ -2072,6 +2089,7 @@ async function upload(it){
     await ambilGiliran(it);
     try {
       const payload = { action: 'upload', guestId: guest.id, name: guest.name, source: it.source, dataUrl: it.dataUrl, uploadId: it.uid, diambil: it.diambil || 0 };
+      if (PAN.on) { payload.ps = PAN.sesi; payload.pk = PAN.key; }
       const r = await apiPost(payload);
       if (r && (r.ok || r.reason)) { res = r; break; }
     } catch(e) {
@@ -2089,18 +2107,25 @@ async function upload(it){
   if (res && res.ok){
     S.local[res.id] = it.dataUrl; delete S.local[it.id];
     it.id = res.id; it.state = 'done'; it.t = Date.now(); delete it.dataUrl;
-    S.used = Math.max(S.used + 1, res.used || 0);
-    if (res.max) C.maxShots = res.max;
-    simpanJatah();
+    if (PAN.on) { PAN.used = Math.max(PAN.used + 1, res.used || 0); if (res.pan) PAN.max = res.max || 0; simpanPan(); }
+    else {
+      S.used = Math.max(S.used + 1, res.used || 0);
+      if (res.max) C.maxShots = res.max;
+      simpanJatah();
+    }
     toast(it.src === 'booth' ? 'Kartu photo booth tersimpan di album' : 'Foto tersimpan di album');
     A.dirty = true;
   } else if (res && (res.reason === 'habis' || res.reason === 'tutup')){
     it.state = 'fail'; it.tolak = true; it.simpan = true;   // fotonya tidak dibuang: tetap di HP, bisa disimpan ke galeri
-    if (res.reason === 'habis') S.used = C.maxShots;
-    toast((res.reason === 'habis' ? (praHariH() ? 'Jatah sebelum hari H habis. ' + (C.maxTotal - C.maxShots) + ' jepretan lagi dibuka saat acara.' : 'Roll kamu sudah habis.') : 'Kamera sudah ditutup.') + ' Fotomu tidak hilang: ketuk fotonya untuk simpan ke HP.', 'warn', 9000);
+    if (res.reason === 'habis') { if (PAN.on) { PAN.used = PAN.max || PAN.used; simpanPan(); } else S.used = C.maxShots; }
+    if (PAN.on && res.reason === 'habis') toast('Jatah kamera panitia hari ini (' + PAN.max + ' foto) sudah habis, besok terbuka lagi. Fotomu tidak hilang: ketuk fotonya untuk simpan ke HP.', 'warn', 9000);
+    else toast((res.reason === 'habis' ? (praHariH() ? 'Jatah sebelum hari H habis. ' + (C.maxTotal - C.maxShots) + ' jepretan lagi dibuka saat acara.' : 'Roll kamu sudah habis.') : 'Kamera sudah ditutup.') + ' Fotomu tidak hilang: ketuk fotonya untuk simpan ke HP.', 'warn', 9000);
   } else if (res && res.reason === 'penuh'){
     it.state = 'fail';
     toast('Album sudah penuh. Kabari panitia ya.', 'warn', 6000);
+  } else if (res && res.reason === 'panitia'){     // sesi/kode panitia tidak berlaku lagi: foto tetap di HP, terkirim setelah masuk lagi
+    it.state = 'fail';
+    toast('Kamera panitia perlu masuk lagi: buka link panitia dari WhatsApp. Foto ini aman di HP dan terkirim setelahnya.', 'warn', 9000);
   } else if (res && res.reason === 'kunci'){       // dibuka tanpa link rahasia: foto tetap di HP, terkirim setelah buka dari QR/undangan
     it.state = 'fail';
   } else if (res && res.reason === 'invalid'){   // ditolak server karena isinya (bukan JPEG / terlalu besar): jangan dikirim ulang otomatis
@@ -2168,13 +2193,13 @@ async function cocokkanLatar(){
       if (it && it.state !== 'done') {
         S.local[p.id] = it.dataUrl || S.local[it.id]; delete S.local[it.id];
         it.id = p.id; it.state = 'done'; it.t = p.t; delete it.dataUrl; it.idb = 'x';
-        S.used = Math.max(S.used, p.used || 0); if (p.max) C.maxShots = p.max;
+        if (PAN.on) { PAN.used = Math.max(PAN.used, p.used || 0); simpanPan(); } else { S.used = Math.max(S.used, p.used || 0); if (p.max) C.maxShots = p.max; }
         ubah = true;
       }
       if (!it || it.state === 'done') { if (it) it.idb = ''; IDB.hapus(p.uid).catch(() => {}); }
     } else if (p.tolak && it && it.state !== 'done' && !it.tolak && it.state !== 'up') {
       it.state = 'fail'; it.tolak = true; it.simpan = true; it.idb = 't'; ubah = true;
-      if (p.alasan === 'habis') S.used = C.maxShots;
+      if (p.alasan === 'habis') { if (PAN.on) PAN.used = PAN.max || PAN.used; else S.used = C.maxShots; }
     }
   });
   if (ubah) { simpanJatah(); A.dirty = true; render(); }
@@ -2230,13 +2255,22 @@ async function boot(coba){
       if (TAMU.ditolak) return;                    // server menolak kuncinya → gerbang; jangan terus mengetuk tanpa kunci sah
       try {
         const r = await api('api=boot&gid=' + encodeURIComponent(guest.id));
-        if (r && r.config) { BOOT.ok = true; applyCfg(r.config); if (r.roll) applyRoll(r.roll); applyStats(r.stats); return; }
+        if (r && r.config) { BOOT.ok = true; applyCfg(r.config); if (r.roll) applyRoll(r.roll); applyStats(r.stats); segarkanPan(); return; }
       } catch(e) {}
       if (i < (coba || 4) - 1) await sleep((1500 << i) * (0.7 + Math.random() * 0.6));
     }
   } finally { BOOT.jalan = false; }
 }
 
+/** Kamera panitia: jatah hari ini dari server (berganti tiap hari WIB). */
+async function segarkanPan(){
+  if (!PAN.on) return;
+  try {
+    const r = await apiPost({ action: 'admin', op: 'kamera', sesi: PAN.sesi, key: PAN.key });
+    if (r && r.ok && r.gid === PAN.gid) { PAN.used = r.used || 0; PAN.max = r.max || 0; simpanPan(); render(); }
+    else if (r && r.reason === 'admin') toast('Kamera panitia perlu masuk lagi: buka link panitia dari WhatsApp.', 'warn', 8000);
+  } catch(e) {}
+}
 function showCam(){
   $('welcome').hidden = true; $('cam').hidden = false;
   $('hiName').textContent = guest.name;
@@ -2245,6 +2279,10 @@ function showCam(){
 function showWelcome(){
   $('cam').hidden = true; $('welcome').hidden = false;
   $('name').value = guest.name || '';
+  if (PAN.on) {
+    $('welcome').querySelector('.lead').textContent = 'Kamera panitia (' + PAN.nama + ') · ' + (PAN.max ? 'jatah ' + PAN.max + ' foto per hari' : 'tanpa batas') + '. Nama di bawah tampil di setiap foto, boleh diganti.';
+    $('nameHelp').textContent = 'Nama ini tampil di bawah setiap foto. Bisa diganti tiap kali halaman dibuka.';
+  }
   setHead();
 }
 
@@ -2946,7 +2984,6 @@ function startLive(){
 }
 
 /* ================= PANITIA (#admin) ================= */
-const AKEY = KEY + '_admin';
 const ADM = { key: '', role: '', nama: '', ok: false, tab: 'album', items: [], offset: 0, total: 0, done: false, loading: false,
               tOffset: 0, tDone: false, tLoading: false };
 
@@ -2977,7 +3014,8 @@ async function admEnter(key, silent){
   try {
     const r = await adminPost('masuk');
     Object.assign(ADM, { ok: true, role: r.role, nama: r.nama, sesi: r.sesi || ADM.sesi || '' });
-    store.set(AKEY, { key: key, sesi: ADM.sesi });
+    store.set(AKEY, { key: key, sesi: ADM.sesi, nama: r.nama, kamera: r.kamera || null });
+    ADM.kamera = r.kamera || null; admKameraTombol();
     $('admKey').value = ''; $('admErr').hidden = true;
     $('admLogin').hidden = true; $('admPanel').hidden = false;
     $('admName').textContent = r.nama + (r.role === 'owner' ? ' (pemilik)' : '');
@@ -3119,6 +3157,18 @@ async function admAkses(){
     });
   } catch(e) { ul.textContent = ''; ul.append(el('li', 'small', e.server ? e.message : 'Sinyal tersendat. Buka lagi nanti.')); }
 }
+/** Tombol "Buka kamera panitia": HP ini memotret atas nama panitia (halaman dimuat ulang supaya mode kamera berganti). */
+function admKameraTombol(){
+  const km = ADM.kamera, b = $('admKamera');
+  b.hidden = !km || !km.gid;
+  if (b.hidden) return;
+  $('admKameraInfo').textContent = km.max ? 'jatah ' + km.max + ' foto per hari' : 'tanpa batas';
+}
+function admBukaKamera(){
+  if (PAN.on && ADM.kamera && ADM.kamera.gid === PAN.gid) { location.hash = '#kamera'; return; }
+  history.replaceState(null, '', location.pathname + location.search + '#kamera');
+  location.reload();
+}
 function admLogout(expired){
   Object.assign(ADM, { key: '', sesi: '', role: '', nama: '', ok: false, items: [], offset: 0, total: 0, done: false });
   store.set(AKEY, null);
@@ -3127,6 +3177,8 @@ function admLogout(expired){
   $('admGrid').innerHTML = ''; $('admTrashList').innerHTML = '';
   $('admLogin').hidden = false; $('admPanel').hidden = true;
   if (expired) toast('Kode panitia sudah tidak berlaku. Masuk lagi.', 'warn', 5000);
+  ADM.kamera = null; $('admKamera').hidden = true;
+  if (PAN.on) setTimeout(() => location.reload(), expired ? 2500 : 50);   // HP ini kembali jadi kamera tamu biasa
 }
 async function admStats(){
   try {
@@ -3333,7 +3385,8 @@ $('nameForm').addEventListener('submit', e => {
     return;
   }
   inp.removeAttribute('aria-invalid'); inp.setAttribute('aria-describedby', 'nameHelp'); $('nameErr').hidden = true;
-  guest.name = n; store.set(KEY, guest); showCam();
+  guest.name = n; if (PAN.on) store.set(PNKEY, n); else store.set(KEY, guest);
+  showCam();
   $('btnCam').focus({ preventScroll: true });
 });
 const KASAR = ['anjing', 'anjg', 'anjrit', 'bangsat', 'bajingan', 'brengsek', 'kontol', 'memek', 'ngentot', 'entot', 'jancok', 'jancuk', 'asu', 'babi',
@@ -3441,6 +3494,7 @@ $('admForm').addEventListener('submit', e => {
   $('admKey').removeAttribute('aria-invalid'); admEnter(k, false);
 });
 $('admOut').onclick = () => { admLogout(false); $('admKey').focus(); };
+$('admKamera').onclick = admBukaKamera;
 $('admTabAlbum').onclick = () => admTab('album');
 $('admTabTrash').onclick = () => admTab('trash');
 $('admMoreBtn').onclick = () => admAlbumMore();
@@ -3471,7 +3525,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', daftarKirimLatar);
 window.addEventListener('hashchange', route);
 
-if (guest.name) showCam(); else showWelcome();
+if (guest.name && !PAN.on) showCam(); else showWelcome();   // kamera panitia: nama dikonfirmasi/diganti tiap halaman dibuka
 route();
 
 /* halaman awal (sampul): sekali per sesi untuk tamu baru yang belum menulis nama */
@@ -3513,9 +3567,10 @@ function closeCover(){
   lama.forEach(p => { if (p && p.dataUrl && !list.some(x => x.uid && x.uid === p.uid)) list.push(p); });
   const kirim = [];
   list.forEach(p => {
+    if (p && p.gid && p.gid !== guest.id) return;   // foto mode lain (tamu ↔ panitia) di HP yang sama: dibiarkan, dikirim service worker dengan ID-nya sendiri
     if (p && p.terkirim) {                          // dikirim service worker saat halaman tertutup: sudah di album
       if (!S.items.some(x => x.id === p.id)) S.items.unshift({ id: p.id, state: 'done', t: p.t, src: p.source || 'kamera', latar: true });
-      S.used = Math.max(S.used, p.used || 0); if (p.max) C.maxShots = p.max;
+      if (!PAN.on) { S.used = Math.max(S.used, p.used || 0); if (p.max) C.maxShots = p.max; }
       IDB.hapus(p.uid).catch(() => {});
       return;
     }
