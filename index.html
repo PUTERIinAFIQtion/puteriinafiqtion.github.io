@@ -2928,12 +2928,12 @@ async function liveNext(){
 }
 /* Dinding polaroid: tiap ganti, satu slot diganti foto lain (foto baru dulu, lalu acak dari kumpulan, tanpa dobel di layar). */
 const LIVE_SLOT = [   // titik tengah (vw, vh) + kemiringan dasar; urutan = urutan pengisian awal
-  { x: 65.5, y: 27, r: 2.5 }, { x: 47, y: 27, r: -3 }, { x: 84, y: 27, r: -2 },
-  { x: 58, y: 73, r: 3 }, { x: 76, y: 73, r: -2.5 }
+  { x: 64.5, y: 27, r: 2.5 }, { x: 45, y: 27, r: -3 }, { x: 84, y: 27, r: -2 },
+  { x: 56, y: 73, r: 3 }, { x: 76, y: 73, r: -2.5 }
 ];
 const LIVE_SLOT_QR0 = [   // QR disembunyikan (?qr=0, versi livestream): 6 foto, baris bawah melebar ke kiri bawah
-  { x: 65.5, y: 27, r: 2.5 }, { x: 47, y: 27, r: -3 }, { x: 84, y: 27, r: -2 },
-  { x: 51, y: 74, r: 3 }, { x: 74, y: 74, r: -2.5 }, { x: 28, y: 77, r: 2 }
+  { x: 64.5, y: 27, r: 2.5 }, { x: 45, y: 27, r: -3 }, { x: 84, y: 27, r: -2 },
+  { x: 51, y: 74, r: 3 }, { x: 74, y: 74, r: -2.5 }, { x: 28, y: 77, r: 2, turun: true }
 ];
 const LIVE_GILIR = [0, 3, 2, 4, 1, 5];              // urutan slot yang diganti, supaya tidak menyapu kiri→kanan
 const W = { slot: [], gilir: 0 };
@@ -2943,16 +2943,50 @@ function buatDinding(){
   W.slot = titik.map(t => {
     const d = document.createElement('div'); d.className = 'slot';
     d.style.setProperty('--x', t.x + 'vw'); d.style.setProperty('--y', t.y + 'vh');
-    wall.appendChild(d); return { el: d, r: t.r, fig: null, id: null };
+    wall.appendChild(d); return { el: d, r: t.r, turun: !!t.turun, fig: null, id: null };
   });
 }
 /** Ukuran foto: luas sama untuk semua bentuk (potret 3:4 ≈ 30% tinggi layar), dibatasi supaya strip photo booth tidak kebesaran. */
 function ukurFoto(fig){
   const img = fig.querySelector('img'), a = +fig.dataset.rasio || 0.75, H = innerHeight, Wd = innerWidth;
-  const luas = 0.0675 * H * H;
+  const luas = 0.0675 * H * H * Math.pow(Math.min(1, (Wd / H) / 1.7), 2);   // layar 4:3 (proyektor) → foto diperkecil supaya tidak berdesakan
   let w = Math.sqrt(luas * a), h = Math.sqrt(luas / a);
-  const k = Math.min(1, (0.36 * H) / h, (0.19 * Wd) / w);
+  const k = Math.min(1, (0.36 * H) / h, (0.19 * Wd) / w) * (+fig.dataset.skala || 1);
   img.style.width = Math.round(w * k) + 'px'; img.style.height = Math.round(h * k) + 'px';
+}
+/** Kotak tulisan kiri (judul, tanggal, "13 foto dari …") diukur dari teksnya sendiri, bukan lebar kolom. */
+function kotakTeksLive(){
+  const kiri = document.querySelector('.live-left'), tw = document.createTreeWalker(kiri, NodeFilter.SHOW_TEXT), r = document.createRange();
+  let k = null;
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (!b.width) continue;
+    k = k ? { l: Math.min(k.l, b.left), t: Math.min(k.t, b.top), r: Math.max(k.r, b.right), b: Math.max(k.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
+  }
+  return k;
+}
+/** Polaroid tidak boleh menutupi tulisan kiri. Slot kiri bawah: turun dulu (sampai tepi bawah layar), kalau
+ *  masih kurang diperkecil sedikit (maks. 15%, tidak mencolok), baru terakhir digeser ke kanan. Slot lain: geser kanan. */
+function jauhkanTeks(s){
+  const f = s.fig; if (!f) return;
+  f.style.top = f.style.left = '0px';
+  if (f.dataset.skala) { delete f.dataset.skala; ukurFoto(f); }
+  const t = kotakTeksLive(); if (!t) return;
+  const gy = innerHeight * 0.02, gx = innerWidth * 0.015;
+  const tabrak = b => b.left < t.r + gx && b.right > t.l - gx && b.top < t.b + gy && b.bottom > t.t - gy;
+  let b = f.getBoundingClientRect(), dy = 0;
+  if (!tabrak(b)) return;
+  if (s.turun) {
+    for (const sk of [1, 0.95, 0.9, 0.85]) {
+      if (sk < 1) { f.dataset.skala = sk; ukurFoto(f); }
+      b = f.getBoundingClientRect();
+      dy = Math.max(0, Math.min(t.b + gy - b.top, innerHeight * 0.985 - b.bottom));
+      b = { left: b.left, right: b.right, top: b.top + dy, bottom: b.bottom + dy };
+      if (!tabrak(b)) break;
+    }
+  }
+  const dx = tabrak(b) ? t.r + gx - b.left : 0;
+  f.style.top = Math.round(dy) + 'px'; f.style.left = Math.round(dx) + 'px';
 }
 function lepasFoto(s, pudar){
   const f = s.fig; s.fig = null; s.id = null; if (!f) return;
@@ -2985,7 +3019,7 @@ async function liveGanti(){
   const nm = document.createElement('span'); nm.textContent = it.name; cap.appendChild(nm);
   fig.append(el, cap);
   if (p.baru) { const b = document.createElement('span'); b.className = 'new'; b.textContent = 'BARU'; fig.appendChild(b); setTimeout(() => b.style.opacity = 0, 25000); }
-  ukurFoto(fig); s.el.appendChild(fig); s.fig = fig; s.id = it.id;
+  ukurFoto(fig); s.el.appendChild(fig); s.fig = fig; s.id = it.id; jauhkanTeks(s);
   requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.add('on')));
 }
 /** Foto yang disembunyikan panitia langsung diturunkan dari layar (tanpa pudar), slotnya diisi foto lain. */
@@ -3031,7 +3065,8 @@ function startLive(){
     $('hint').style.opacity = 1; $('hint').textContent = L.paused ? 'Dijeda. Spasi untuk lanjut' : 'Lanjut';
   });
   buatDinding();
-  addEventListener('resize', () => W.slot.forEach(s => s.fig && ukurFoto(s.fig)));
+  addEventListener('resize', () => W.slot.forEach(s => { if (s.fig) { ukurFoto(s.fig); jauhkanTeks(s); } }));
+  if (document.fonts) document.fonts.ready.then(() => W.slot.forEach(jauhkanTeks));   // huruf judul selesai dimuat → ukur ulang
   livePoll().then(liveIsiAwal);
   setInterval(livePoll, 20000);
   setInterval(liveNext, 6000);
