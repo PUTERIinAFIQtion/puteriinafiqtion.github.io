@@ -401,36 +401,50 @@
 
   /* slideshow layar venue (A5) */
   .live{position:fixed;inset:0;background:var(--butter-100);overflow:hidden;color:var(--ink)}
-  .live-deco{position:absolute;right:1vw;bottom:-.5vh;width:10vw;height:42vh}
-  .live-left{position:absolute;left:6.2vw;top:9.6vh;width:36vw}
-  .live-left .label{font-size:clamp(14px,1.25vw,24px);letter-spacing:.3em}
-  .live-left h1{margin:1.3vh 0 0;font:italic 600 clamp(48px,7.1vw,136px)/1 var(--f-display);font-variation-settings:'SOFT' 100,'WONK' 0;color:var(--maroon-800)}
-  .live-left h1 .amp{color:var(--peri-700)}
-  .live-date{margin:1.8vh 0 0;font-size:clamp(16px,1.67vw,32px);color:var(--ink-muted)}
-  .live-count{margin:3.3vh 0 0;display:flex;align-items:baseline;gap:.9vw}
-  .live-count b{font:italic 600 clamp(40px,4.6vw,88px)/1 var(--f-display);font-variation-settings:'SOFT' 100,'WONK' 0;color:var(--maroon-800)}
-  .live-count span{font-size:clamp(15px,1.56vw,30px);font-weight:600;color:var(--ink-muted)}
-  .live-qr{position:absolute;left:6.2vw;bottom:9.2vh;width:36vw;min-height:27vh;display:flex;gap:1.7vw;align-items:center;padding:1.5vw;background:var(--paper);border:2px solid var(--line);border-radius:1.5vw;box-shadow:0 18px 36px -20px rgba(74,18,32,.45)}
-  .live-qr #liveQr{flex:none;width:12.7vw;min-width:96px;background:#fff}
+  /* slideshow #live: panel kiri (stiker, nama, hitungan, QR) + tumpukan polaroid; satu foto acak pop-up besar tiap beberapa detik.
+     --u = satuan ukuran: ikut lebar layar, dibatasi tinggi layar 16:9. 
+     Warna = bingkai Maroon di kamera (BINGKAI.maroon), jadi serasi dengan kartu booth yang tampil. Ganti suasana cukup lewat variabel --lv-* */
+  .live{--u:min(1vw,1.7778vh);--panel:calc(var(--u)*25);--lv-bg:var(--maroon-800);--lv-garis:rgba(243,225,156,.4);--lv-teks:var(--butter-100);--lv-judul:var(--butter-300);--lv-amp:#B8C3EE;--lv-redup:#2C0911;
+    background:var(--lv-bg);color:var(--lv-teks)}
+  .live.diam{cursor:none}
+  .live-panel{position:absolute;z-index:3;left:0;top:0;bottom:0;width:var(--panel);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.15);padding:calc(var(--u)*1.4) calc(var(--u)*1.8);text-align:center;background:var(--lv-bg);border-right:1px solid var(--lv-garis)}
+  .live-panel p,.live-panel h1{margin:0}
+  .live-stiker{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*.4)}
+  .live-stiker img{height:calc(var(--u)*9.6);width:auto;display:block}
+  .live-stiker img:first-child{transform:rotate(-4deg)}
+  .live-stiker img:last-of-type{transform:rotate(4deg)}
+  .live-panel .label{font-size:calc(var(--u)*1.05);letter-spacing:.3em;color:var(--lv-teks)}
+  .live-panel h1{font:italic 600 calc(var(--u)*4.7)/1 var(--f-display);font-variation-settings:'SOFT' 100,'WONK' 0;color:var(--lv-judul)}
+  .live-panel h1 .amp{color:var(--lv-amp)}
+  .live-panel h1 .l1,.live-panel h1 .l2{display:block}
+  .live-panel .live-date{font-size:calc(var(--u)*1.4);color:var(--lv-teks)}
+  .live-angka{display:flex;gap:calc(var(--u)*.8);align-self:stretch}
+  .live-angka p{flex:1;padding:calc(var(--u)*.6) calc(var(--u)*.3);border:1px solid var(--lv-garis);border-radius:calc(var(--u)*.8);font-size:calc(var(--u)*1.15);color:var(--lv-teks)}
+  .live-angka b{display:block;font-size:calc(var(--u)*2.3);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--lv-teks)}
+  .live-qr{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.75)}
+  .live-qr[hidden]{display:none}
+  .live-qr #liveQr{width:calc(var(--u)*14);padding:calc(var(--u)*1.3);box-sizing:border-box;background:#fff;border-radius:calc(var(--u)*.8)}
+  .live-qr:has(#liveQr:empty){visibility:hidden}
   .live-qr #liveQr svg{width:100%;height:auto;display:block}
-  .live-qr p{margin:0}
-  .live-qr .t1{font-size:clamp(18px,2.3vw,44px);font-weight:800;line-height:1.08;color:var(--maroon-800)}
-  .live-qr .t2{margin-top:.8vh !important;font-size:clamp(13px,1.25vw,24px);line-height:1.35;color:var(--ink-muted)}
-  .live-qr .t3{margin-top:1.2vh !important;font-size:clamp(13px,1.25vw,24px);font-weight:700;color:var(--peri-700)}
-  /* dinding polaroid: 5 foto (6 kalau QR disembunyikan), ukuran sama rata, foto utuh tidak dipotong */
-  .live-wall{position:absolute;inset:0;pointer-events:none}
-  .slot{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
-  .slot figure{position:absolute;left:0;top:0;margin:0;transform:translate(-50%,-50%) rotate(var(--r,0deg));background:#fff;padding:.85vw .85vw 0;box-shadow:0 22px 44px -22px rgba(74,18,32,.55);opacity:0;transition:opacity 1.2s ease}
-  .slot figure.on{opacity:1}
-  .slot figure img{display:block;background:var(--butter-100)}
-  .slot figure.is-strip{padding:.85vw}
-  .slot figure.is-strip figcaption{display:none}
-  .slot figcaption{width:0;min-width:100%;box-sizing:border-box;height:5.4vh;padding:0 .3vw;display:flex;align-items:center;justify-content:center;gap:.45vw;font:600 clamp(18px,1.9vw,38px)/1 var(--f-hand);color:var(--maroon-800)}
-  .slot figcaption .ic{width:1.35vw;height:1.35vw;flex:none}
-  .slot figcaption span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .slot .new{position:absolute;top:-1vw;right:1.2vw;padding:.4vw .9vw;border-radius:999px;background:var(--maroon-800);color:var(--butter-50);font:700 clamp(11px,1vw,20px) var(--f-label);letter-spacing:.14em;transform:rotate(5deg);transition:opacity .8s}
-  .live-wait{position:absolute;left:67vw;top:50%;transform:translate(-50%,-50%);font:italic 600 clamp(24px,3vw,40px) var(--f-display);color:var(--ink-muted);text-align:center;width:34vw}
-  .hint{position:absolute;top:2vh;right:2vw;font-size:13px;color:var(--ink-muted);transition:opacity 1s}
+  .live-qr .t1{font-size:calc(var(--u)*1.75);font-weight:800;line-height:1.1;color:var(--lv-teks)}
+  .live-qr .t2{font-size:calc(var(--u)*1.15);line-height:1.3;color:var(--lv-teks)}
+  .live-panel:not(.ada-qr){gap:calc(var(--u)*2)}
+  .live-panel:not(.ada-qr) h1{font-size:calc(var(--u)*6.2)}
+  .live-panel:not(.ada-qr) .live-stiker img{height:calc(var(--u)*13)}
+  .live-panel:not(.ada-qr) .live-date{font-size:calc(var(--u)*1.7)}
+  .live-panel:not(.ada-qr) .live-angka b{font-size:calc(var(--u)*3.4)}
+  .live-panel:not(.ada-qr) .live-angka p{font-size:calc(var(--u)*1.35)}
+  .live-wall{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .live-redup{position:absolute;inset:0;background:var(--lv-redup);opacity:0;z-index:50}
+  .live-wall figure{position:absolute;margin:0;box-sizing:border-box;background:#fff;box-shadow:0 .5vw 1.1vw -.35vw rgba(20,3,8,.6)}
+  .live-wall figure.sorot{z-index:60;will-change:transform,opacity;box-shadow:0 2vw 4vw -1vw rgba(20,3,8,.75)}
+  .live-wall figure img{display:block;background:var(--butter-100)}
+  .live-wall figcaption{display:flex;align-items:center;justify-content:center;gap:.28em;box-sizing:border-box;padding:0 .2em;white-space:nowrap;overflow:hidden;font-family:var(--f-hand);font-weight:600;line-height:1;color:var(--maroon-800)}
+  .live-wall figcaption .ic{width:.72em;height:.72em;flex:none}
+  .live-wall figcaption span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .live-wall .new{position:absolute;top:-.7em;right:.8em;padding:.35em 1em;border-radius:999px;background:var(--maroon-800);color:var(--butter-50);font:700 calc(var(--u)*1.3) var(--f-label);letter-spacing:.14em;transform:rotate(5deg);box-shadow:0 0 0 2px #fff}
+  .live-wait{position:absolute;left:calc(50% + var(--panel)/2);top:50%;transform:translate(-50%,-50%);font:italic 600 clamp(24px,3vw,40px) var(--f-display);color:var(--lv-teks);text-align:center;width:34vw}
+  .hint{position:absolute;z-index:70;top:2vh;right:2vw;padding:.4em .9em;border-radius:999px;background:var(--lv-bg);font-size:14px;color:var(--lv-teks);transition:opacity 1s}
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   }
@@ -787,31 +801,19 @@
 
 <!-- ============ SLIDESHOW LAYAR (#live) ============ -->
 <section id="viewLive" class="live" hidden aria-label="Slideshow foto tamu">
-  <svg class="live-deco" viewBox="0 0 200 420" aria-hidden="true">
-    <path d="M100 410C96 300 104 200 100 110" stroke="#7F9268" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M100 330C60 320 40 280 44 250C80 262 98 290 100 330Z" fill="#93A57F"/>
-    <path d="M102 300C140 292 162 262 158 232C124 240 104 264 102 300Z" fill="#7F9268"/>
-    <g transform="translate(18 60) scale(2.4)" style="color:#6B1D2A"><use href="#i-tulip-head"/></g>
-    <g transform="translate(70 0) scale(2.6)" style="color:#8293D6"><use href="#i-tulip-head"/></g>
-    <g transform="translate(120 110) scale(2.2)" style="color:#E9C65A"><use href="#i-tulip-head"/></g>
-    <g transform="translate(40 180) scale(2)" style="color:#8293D6"><use href="#i-tulip-head"/></g>
-    <g transform="translate(100 230) scale(1.9)" style="color:#6B1D2A"><use href="#i-tulip-head"/></g>
-  </svg>
-  <div class="live-left">
+  <div class="live-panel" id="livePanel">
+    <div class="live-stiker" aria-hidden="true"><img src="aset/puteri_sticker.png" alt=""><img src="aset/afiq_sticker.png" alt=""></div>
     <p class="label">Kamera Tamu</p>
-    <h1 class="couple js-couple">Puteri <span class="amp">&amp;</span> Afiq</h1>
+    <h1 class="couple" translate="no">Puteri <span class="amp">&amp;</span> Afiq</h1>
     <p class="live-date js-date">Ahad, 17 Januari 2027</p>
-    <p class="live-count"><b id="liveN">0</b><span id="liveStats">foto terkumpul</span></p>
-  </div>
-  <div class="live-qr">
-    <div id="liveQr" role="img" aria-label="Kode QR untuk membuka Kamera Tamu"></div>
-    <div>
+    <div class="live-angka"><p><b id="liveN">0</b>foto</p><p><b id="liveG">0</b>fotografer</p></div>
+    <div class="live-qr">
+      <div id="liveQr" role="img" aria-label="Kode QR untuk membuka Kamera Tamu"></div>
       <p class="t1">Scan &amp; ikut motret</p>
-      <p class="t2">Pakai kamera HP, lalu tulis namamu.</p>
-      <p class="t3">puteriinafiqtion.github.io</p>
+      <p class="t2">Buka kamera HP, arahkan ke kode ini.</p>
     </div>
   </div>
-  <div class="live-wall" id="liveWall"></div>
+  <div class="live-wall" id="liveWall"><div class="live-redup" id="liveRedup"></div></div>
   <div class="live-wait" id="liveWait">Menunggu jepretan pertama…</div>
   <div class="hint" id="hint">F11 untuk layar penuh, Spasi untuk jeda</div>
 </section>
@@ -1187,6 +1189,7 @@ const left = () => Math.max(0, sisaKirim() - S.items.filter(i => i.state === 'fa
 
 function applyConfig(){
   document.querySelectorAll('.js-couple').forEach(setCouple);
+  liveJudul();
   document.querySelectorAll('.js-date').forEach(el => el.textContent = C.dateLabel);
   document.title = 'Kamera Tamu · ' + C.couple;
 }
@@ -2896,142 +2899,276 @@ function openLb(list, i, admin){
 }
 
 /* ================= SLIDESHOW ================= */
-const L = { pool: [], fresh: [], seen: new Set(), first: true, layer: 0, started: false, paused: false };
+const L = { pool: [], fresh: [], seen: new Set(), first: true, started: false, paused: false, ambil: false, ok: 0 };
+/** Ambil daftar album. penuh = semua halaman (saat mulai, dan sesudah sinyal putus lama). Satu permintaan dalam satu waktu:
+ *  jawaban lama yang datang belakangan dulu bisa membuang foto baru selamanya. */
 async function livePoll(){
+  if (L.ambil) return; L.ambil = true;
   try {
+    // Server hanya menyebut foto yang disembunyikan 2 menit terakhir. Putus lebih lama dari itu → samakan seluruh daftar,
+    // supaya foto yang disembunyikan saat putus tidak terus berputar di layar besar.
+    const penuh = !L.ok || Date.now() - L.ok > 100000, mulai = Date.now();
     const r = await api('api=album&offset=0&limit=120&live=1');
     if (r.locked) return;
-    if (r.sembunyi && r.sembunyi.length) { const sb = new Set(r.sembunyi); L.pool = L.pool.filter(x => !sb.has(x.id)); L.fresh = L.fresh.filter(x => !sb.has(x.id)); }
-    $('liveN').textContent = r.total.toLocaleString('id-ID'); $('liveStats').textContent = 'foto dari ' + r.guests + ' fotografer';
-    // foto yang baru disembunyikan panitia: hilang dari slideshow (yang lebih tua dari jendela 120 foto tetap diputar)
-    const ada = new Set(r.items.map(x => x.id)), tertua = r.items.length ? r.items[r.items.length - 1].t : 0;
-    const masih = x => ada.has(x.id) || (x.t && x.t < tertua);
-    L.pool = L.pool.filter(masih); L.fresh = L.fresh.filter(masih);
-    // foto baru ditahan C.liveTahan (bawaan 1 menit) supaya panitia sempat menyembunyikan foto iseng sebelum tampil di layar besar
-    const batas = now() - (C.liveTahan || 0);
-    r.items.slice().reverse().forEach(it => {
-      if (L.seen.has(it.id)) return;
-      if (C.liveTahan && it.t && it.t > batas) return;
-      L.seen.add(it.id); L.pool.push(it);
-      if (!L.first) L.fresh.push(it);
-    });
-    if (L.pool.length > 300) L.pool = L.pool.slice(-300);
-    L.first = false;
-    liveBersihkan();
-  } catch(e) {}
+    liveTerima(r, r.items, false);
+    if (!penuh) { L.ok = mulai; return; }
+    let semua = r.items;   // halaman saling tumpang 10 foto: kalau ada yang disembunyikan di tengah jalan, tidak ada yang terlewat
+    for (let o = 110; o < r.total && o < 3000; o += 110) {
+      const h = await api('api=album&offset=' + o + '&limit=120&live=1'); if (!h || !h.items) return;   // gagal → diulang di pengecekan berikutnya
+      semua = semua.concat(h.items); if (h.items.length < 120) break;
+    }
+    liveTerima(r, semua, true); L.ok = mulai;
+  } catch(e) {} finally { L.ambil = false; }
+}
+function liveTerima(r, items, lengkap){
+  if (r.sembunyi && r.sembunyi.length) { const sb = new Set(r.sembunyi); L.pool = L.pool.filter(x => !sb.has(x.id)); L.fresh = L.fresh.filter(x => !sb.has(x.id)); items = items.filter(x => !sb.has(x.id)); }
+  $('liveN').textContent = r.total.toLocaleString('id-ID'); $('liveG').textContent = Number(r.guests || 0).toLocaleString('id-ID');
+  // foto yang baru disembunyikan panitia: hilang dari slideshow (yang lebih tua dari daftar ini tetap diputar, kecuali daftarnya lengkap)
+  const ada = new Set(items.map(x => x.id)), tertua = items.length ? items[items.length - 1].t : 0, arsip = r.items.length ? r.items[r.items.length - 1].t : 0;
+  const masih = x => ada.has(x.id) || (!lengkap && x.t && x.t < tertua);
+  L.pool.forEach(x => { if (!masih(x)) L.seen.delete(x.id); });   // kalau ternyata muncul lagi, boleh masuk lagi
+  L.pool = L.pool.filter(masih); L.fresh = L.fresh.filter(masih);
+  // foto baru ditahan C.liveTahan (bawaan 1 menit) supaya panitia sempat menyembunyikan foto iseng sebelum tampil di layar besar
+  const batas = now() - (C.liveTahan || 0);
+  items.slice().reverse().forEach(it => {
+    if (L.seen.has(it.id)) return;
+    if (C.liveTahan && it.t && it.t > batas) return;
+    L.seen.add(it.id); L.pool.push(it);
+    if (!L.first && !(lengkap && it.t && it.t < arsip)) L.fresh.push(it);
+  });
+  if (L.pool.length > 3000) L.pool = L.pool.slice(-3000);   // 850 tamu bisa ±2.000 foto; yang disimpan hanya id & nama
+  L.first = false;
+  liveBersihkan();
 }
 function preload(src){ return new Promise(res => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.onload = () => res(i); i.onerror = () => res(null); setTimeout(() => res(null), 15000); i.src = src; }); }
-async function liveNext(){
-  if (L.paused || L.sibuk) return;
-  L.sibuk = true;
-  try { await liveGanti(); } finally { L.sibuk = false; }
+/* ===== Slideshow #live: tumpukan polaroid + foto pop-up =====
+ * Dinding: sampai 36 polaroid menumpuk, luas foto sama, miring acak, foto utuh. Susunan dipilih dari beberapa acakan: yang paling
+ * menutup layar tanpa ada polaroid yang tertimbun. Pop-up: salinan satu foto membesar dari tempatnya ke tengah, tampil utuh, lalu
+ * mengecil balik; foto aslinya tetap di dinding, jadi tidak pernah ada lubang.
+ * Urutan pop-up: foto baru dulu (label BARU), lalu acak; semua foto kebagian sebelum ada yang mengulang.
+ * Seluruh dinding diganti tiap LIVE_SEGAR, atau lebih cepat kalau jumlah foto sudah bertambah banyak. */
+const LIVE_MAKS = 36, LIVE_NAIK = 800, LIVE_TURUN = 640, LIVE_SEGAR = 90000;
+/* Lama tampil mengikuti antrean foto baru: [antrean lebih dari, tampil ms, jeda ms]. Dihitung untuk 850 tamu, 2 jam (simulasi 24 Des 2026):
+ * di bawah 3 dtk wajah & nama tidak sempat dikenali, di atas 5 dtk antrean menumpuk saat ramai. Kartu booth berisi 3 foto → +1 dtk. */
+const LIVE_TEMPO = [[20, 3000, 700], [5, 4000, 1000], [-1, 5000, 1500]], LIVE_BOOTH = 1000;
+const tempo = () => LIVE_TEMPO.find(x => L.fresh.length > x[0]);
+const LV = { kartu: [], sorot: null, kantong: [], akhir: '', segar: 0, q: 0, lanjut: null, muncul: new Map(), diminta: 0, muatan: null };
+const TEPI = 0.05, TULIS = 0.19;   // tepi & ruang nama, dibanding akar luas foto (jadi sama di semua polaroid)
+const tidur = ms => new Promise(r => setTimeout(r, ms));
+const gerakMinim = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function acakUrut(arr){ const x = arr.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+/** Ukuran polaroid untuk foto beraspek a dengan akar luas q. */
+function ukurPolaroid(a, strip, q){
+  const w = q * Math.sqrt(a), h = q / Math.sqrt(a), t = q * TEPI, c = strip ? t : q * TULIS;
+  return { w, h, t, c, W: w + 2 * t, H: h + t + c };
 }
-/* Dinding polaroid: tiap ganti, satu slot diganti foto lain (foto baru dulu, lalu acak dari kumpulan, tanpa dobel di layar). */
-const LIVE_SLOT = [   // titik tengah (vw, vh) + kemiringan dasar; urutan = urutan pengisian awal
-  { x: 64.5, y: 27, r: 2.5 }, { x: 45, y: 27, r: -3 }, { x: 84, y: 27, r: -2 },
-  { x: 56, y: 73, r: 3 }, { x: 76, y: 73, r: -2.5 }
-];
-const LIVE_SLOT_QR0 = [   // QR disembunyikan (?qr=0, versi livestream): 6 foto, baris bawah melebar ke kiri bawah
-  { x: 64.5, y: 27, r: 2.5 }, { x: 45, y: 27, r: -3 }, { x: 84, y: 27, r: -2 },
-  { x: 51, y: 74, r: 3 }, { x: 74, y: 74, r: -2.5 }, { x: 28, y: 77, r: 2, turun: true }
-];
-const LIVE_GILIR = [0, 3, 2, 4, 1, 5];              // urutan slot yang diganti, supaya tidak menyapu kiri→kanan
-const W = { slot: [], gilir: 0 };
-function buatDinding(){
-  const titik = document.querySelector('.live-qr').hidden ? LIVE_SLOT_QR0 : LIVE_SLOT;
-  const wall = $('liveWall'); wall.textContent = '';
-  W.slot = titik.map(t => {
-    const d = document.createElement('div'); d.className = 'slot';
-    d.style.setProperty('--x', t.x + 'vw'); d.style.setProperty('--y', t.y + 'vh');
-    wall.appendChild(d); return { el: d, r: t.r, turun: !!t.turun, fig: null, id: null };
-  });
+function areaDinding(){
+  const p = $('livePanel').getBoundingClientRect().right, m = Math.round(innerHeight * 0.014);
+  return { x: p + m, y: m, w: innerWidth - p - 2 * m, h: innerHeight - 2 * m };
 }
-/** Ukuran foto: luas sama untuk semua bentuk (potret 3:4 ≈ 30% tinggi layar), dibatasi supaya strip photo booth tidak kebesaran. */
-function ukurFoto(fig){
-  const img = fig.querySelector('img'), a = +fig.dataset.rasio || 0.75, H = innerHeight, Wd = innerWidth;
-  const luas = 0.0675 * H * H * Math.pow(Math.min(1, (Wd / H) / 1.7), 2);   // layar 4:3 (proyektor) → foto diperkecil supaya tidak berdesakan
-  let w = Math.sqrt(luas * a), h = Math.sqrt(luas / a);
-  const k = Math.min(1, (0.36 * H) / h, (0.19 * Wd) / w) * (+fig.dataset.skala || 1);
-  img.style.width = Math.round(w * k) + 'px'; img.style.height = Math.round(h * k) + 'px';
+/** Muat banyak foto, paling banyak 5 sekaligus (sinyal gedung lemah, server gambar jangan dibanjiri). */
+async function muatBanyak(arr, lebar, batasMs){
+  const hasil = new Array(arr.length), stop = Date.now() + batasMs; let i = 0;
+  await Promise.all(Array.from({ length: Math.min(5, arr.length) }, async () => { while (i < arr.length && Date.now() < stop) { const n = i++; hasil[n] = await Promise.race([muatFoto(arr[n], lebar), tidur(Math.max(0, stop - Date.now()))]); } }));
+  return hasil.filter(Boolean);
 }
-/** Kotak tulisan kiri (judul, tanggal, "13 foto dari …") diukur dari teksnya sendiri, bukan lebar kolom. */
-function kotakTeksLive(){
-  const kiri = document.querySelector('.live-left'), tw = document.createTreeWalker(kiri, NodeFilter.SHOW_TEXT), r = document.createRange();
-  let k = null;
-  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-    if (!n.textContent.trim()) continue;
-    r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (!b.width) continue;
-    k = k ? { l: Math.min(k.l, b.left), t: Math.min(k.t, b.top), r: Math.max(k.r, b.right), b: Math.max(k.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
-  }
-  return k;
+async function muatFoto(it, lebar){
+  let img = await preload(photoUrl(it.id, lebar)) || await preload(photoFallback(it.id, lebar));
+  if (!img || !img.naturalWidth) return null;
+  if (img.decode) try { await img.decode(); } catch(e) {}
+  return { id: it.id, name: it.name, img, a: img.naturalWidth / img.naturalHeight, strip: img.naturalHeight > img.naturalWidth * 1.6 };
 }
-/** Polaroid tidak boleh menutupi tulisan kiri. Slot kiri bawah: turun dulu (sampai tepi bawah layar), kalau
- *  masih kurang diperkecil sedikit (maks. 15%, tidak mencolok), baru terakhir digeser ke kanan. Slot lain: geser kanan. */
-function jauhkanTeks(s){
-  const f = s.fig; if (!f) return;
-  f.style.top = f.style.left = '0px';
-  if (f.dataset.skala) { delete f.dataset.skala; ukurFoto(f); }
-  const t = kotakTeksLive(); if (!t) return;
-  const gy = innerHeight * 0.02, gx = innerWidth * 0.015;
-  const tabrak = b => b.left < t.r + gx && b.right > t.l - gx && b.top < t.b + gy && b.bottom > t.t - gy;
-  let b = f.getBoundingClientRect(), dy = 0;
-  if (!tabrak(b)) return;
-  if (s.turun) {
-    for (const sk of [1, 0.95, 0.9, 0.85]) {
-      if (sk < 1) { f.dataset.skala = sk; ukurFoto(f); }
-      b = f.getBoundingClientRect();
-      dy = Math.max(0, Math.min(t.b + gy - b.top, innerHeight * 0.985 - b.bottom));
-      b = { left: b.left, right: b.right, top: b.top + dy, bottom: b.bottom + dy };
-      if (!tabrak(b)) break;
+/** Geser pusat kartu supaya polaroid miring tetap utuh di dalam area. */
+function jepit(k, A){
+  const r = Math.abs(k.rot) * Math.PI / 180, bw = (k.W * Math.cos(r) + k.H * Math.sin(r)) / 2, bh = (k.H * Math.cos(r) + k.W * Math.sin(r)) / 2;
+  k.x = bw * 2 > A.w ? A.x + A.w / 2 : Math.min(A.x + A.w - bw, Math.max(A.x + bw, k.x));
+  k.y = bh * 2 > A.h ? A.y + A.h / 2 : Math.min(A.y + A.h - bh, Math.max(A.y + bh, k.y));
+}
+/** Satu susunan acak: baris-baris berisi hampir sama banyak, digeser dan dimiringkan acak. */
+function susunAcak(foto, A, baris, q){
+  const n = foto.length, urut = acakUrut(foto), out = [], goyang = n <= 4 ? .06 : .3; let i = 0;
+  const lebih = acakUrut(Array.from({ length: baris }, (_, r) => r)).slice(0, n % baris);
+  for (let r = 0; r < baris; r++) {
+    const isi = Math.floor(n / baris) + (lebih.includes(r) ? 1 : 0), ukur = urut.slice(i, i + isi).map(f => ukurPolaroid(f.a, f.strip, q));
+    const total = ukur.reduce((s, u) => s + u.W, 0); let x = A.x;
+    for (let c = 0; c < isi; c++, i++) {
+      const lw = A.w * ukur[c].W / total, u = ukur[c];   // jatah lebar sebanding lebar polaroid → foto lebar tidak menimbun tetangganya
+      const k = { f: urut[i], W: u.W, H: u.H, c: u.c, rot: (Math.random() * 2 - 1) * (n > 8 ? 10 : 5), x: x + lw / 2 + (Math.random() - .5) * lw * goyang * .7, y: A.y + A.h * (r + .5) / baris + (Math.random() - .5) * A.h / baris * goyang };
+      x += lw; jepit(k, A); out.push(k);
     }
   }
-  const dx = tabrak(b) ? t.r + gx - b.left : 0;
-  f.style.top = Math.round(dy) + 'px'; f.style.left = Math.round(dx) + 'px';
+  return acakUrut(out);   // urutan = tumpukan (belakang → depan)
 }
-function lepasFoto(s, pudar){
-  const f = s.fig; s.fig = null; s.id = null; if (!f) return;
-  if (!pudar) return f.remove();
-  f.classList.remove('on'); setTimeout(() => f.remove(), 1300);
+/** Nilai susunan: bagian layar yang tertutup, dikurangi denda untuk polaroid yang tertimbun. */
+function nilaiSusunan(ks, A){
+  const gx = 72, gy = Math.max(12, Math.round(72 * A.h / A.w)), peta = new Int16Array(gx * gy).fill(-1), luas = ks.map(() => 0), tampak = ks.map(() => 0);
+  ks.forEach((k, n) => {
+    const r = k.rot * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r), R = Math.hypot(k.W, k.H) / 2;
+    const x0 = Math.max(0, Math.floor((k.x - R - A.x) / A.w * gx)), x1 = Math.min(gx - 1, Math.ceil((k.x + R - A.x) / A.w * gx));
+    const y0 = Math.max(0, Math.floor((k.y - R - A.y) / A.h * gy)), y1 = Math.min(gy - 1, Math.ceil((k.y + R - A.y) / A.h * gy));
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+      const dx = A.x + (i + .5) / gx * A.w - k.x, dy = A.y + (j + .5) / gy * A.h - k.y;
+      if (Math.abs(dx * cs + dy * sn) <= k.W / 2 && Math.abs(dy * cs - dx * sn) <= k.H / 2) { luas[n]++; peta[j * gx + i] = n; }
+    }
+  });
+  let isi = 0; peta.forEach(v => { if (v >= 0) { isi++; tampak[v]++; } });
+  let nama = 0;   // berapa polaroid yang tulisan namanya kelihatan (3 titik di baris nama)
+  ks.forEach((k, n) => {
+    const r = k.rot * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r), v = k.H / 2 - k.c / 2;
+    if (k.f.strip || [-.2, 0, .2].every(t => { const x = k.x + t * k.W * cs - v * sn, y = k.y + t * k.W * sn + v * cs; const i = Math.floor((x - A.x) / A.w * gx), j = Math.floor((y - A.y) / A.h * gy); return (peta[j * gx + i] ?? n) === n; })) nama++;
+  });
+  const lihat = luas.map((l, n) => l ? tampak[n] / l : 1);
+  return { tutup: isi / peta.length, minTampak: Math.min(...lihat), namaTampak: nama / ks.length, nilai: isi / peta.length - (lihat.reduce((s, v) => s + Math.pow(Math.max(0, .78 - v), 1.5), 0) * 2.2 + (ks.length - nama) * .12) / Math.sqrt(ks.length) };
 }
-function pilihFoto(){
-  const tampil = new Set(W.slot.map(s => s.id));
-  while (L.fresh.length) { const it = L.fresh.shift(); if (!tampil.has(it.id)) return { it, baru: true }; }
-  const sisa = L.pool.filter(x => !tampil.has(x.id));
-  return sisa.length ? { it: sisa[Math.floor(Math.random() * sisa.length)], baru: false } : null;
+function susunDinding(foto, A){
+  const n = foto.length, rapat = n <= 4 ? .5 : n <= 20 ? .72 : .84;
+  const q = Math.min(Math.sqrt(A.w * A.h / n * rapat), A.h * .46);
+  const am = foto.reduce((s, f) => s + ukurPolaroid(f.a, f.strip, q).W, 0) / n / (q * 1.24);
+  const ideal = Math.sqrt(n * am * A.h / A.w), pilihan = n <= 3 ? [1] : [...new Set([Math.floor(ideal), Math.ceil(ideal)].map(b => Math.min(n, Math.max(1, b))))];
+  let top = null;
+  for (let t = 0; t < 40; t++) { const ks = susunAcak(foto, A, pilihan[t % pilihan.length], q), v = nilaiSusunan(ks, A); if (!top || v.nilai > top.v.nilai) top = { ks, v }; }
+  // rapikan: geser / miringkan / tukar tumpukan satu polaroid, dipakai kalau hasilnya lebih baik
+  for (let t = 0; t < 700 && n > 4; t++) {
+    const ks = top.ks.slice(), i = Math.floor(Math.random() * n), k = Object.assign({}, ks[i]);
+    if (t % 4 === 3) { ks.splice(i, 1); ks.splice(Math.floor(Math.random() * n), 0, k); }
+    else { k.x += (Math.random() - .5) * k.W * .5; k.y += (Math.random() - .5) * k.H * .5; k.rot = Math.max(-12, Math.min(12, k.rot + (Math.random() - .5) * 6)); jepit(k, A); ks[i] = k; }
+    const v = nilaiSusunan(ks, A); if (v.nilai > top.v.nilai) top = { ks, v };
+  }
+  LV.q = q; LV.nilai = top.v; return top.ks;
 }
-async function liveGanti(){
-  if (!W.slot.length) buatDinding();
-  const p = pilihFoto(); if (!p) return;
-  const it = p.it;
-  let src = photoUrl(it.id, 1000);
-  let img = await preload(src);
-  if (!img) { src = photoFallback(it.id, 1000); img = await preload(src); if (!img) return; }
-  if (W.slot.some(s => s.id === it.id) || !L.pool.some(x => x.id === it.id)) return;   // sudah tampil / keburu disembunyikan
-  let s = W.slot.find(x => !x.fig);
-  if (!s) { s = W.slot[LIVE_GILIR.filter(n => n < W.slot.length)[W.gilir++ % W.slot.length]]; lepasFoto(s, true); }
-  $('liveWait').hidden = true;
-  const fig = document.createElement('figure');
-  fig.dataset.rasio = img.naturalWidth / img.naturalHeight;
-  fig.classList.toggle('is-strip', img.naturalHeight > img.naturalWidth * 1.6);
-  fig.style.setProperty('--r', (s.r + (Math.random() * 2.4 - 1.2)).toFixed(2) + 'deg');
-  const el = document.createElement('img'); el.referrerPolicy = 'no-referrer'; el.alt = 'Foto oleh ' + it.name; el.src = src;
-  const cap = document.createElement('figcaption'); cap.innerHTML = icon('heart');
-  const nm = document.createElement('span'); nm.textContent = it.name; cap.appendChild(nm);
-  fig.append(el, cap);
-  if (p.baru) { const b = document.createElement('span'); b.className = 'new'; b.textContent = 'BARU'; fig.appendChild(b); setTimeout(() => b.style.opacity = 0, 25000); }
-  ukurFoto(fig); s.el.appendChild(fig); s.fig = fig; s.id = it.id; jauhkanTeks(s);
-  requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.add('on')));
+function isiFigur(f, u, kelas, baru){
+  const g = document.createElement('figure'); g.dataset.id = f.id; if (kelas) g.className = kelas;
+  g.style.cssText = `width:${u.W.toFixed(1)}px;height:${u.H.toFixed(1)}px;padding:${u.t.toFixed(1)}px ${u.t.toFixed(1)}px 0`;
+  const im = f.img; im.alt = 'Foto oleh ' + f.name; im.style.width = u.w.toFixed(1) + 'px'; im.style.height = u.h.toFixed(1) + 'px'; g.appendChild(im);
+  if (!f.strip) {
+    const c = document.createElement('figcaption'); c.style.height = u.c.toFixed(1) + 'px'; c.style.fontSize = Math.max(u.c * .5, Math.min(u.c * .74, u.W / (f.name.length * .43 + 1.5))).toFixed(1) + 'px';   // nama panjang dikecilkan dulu sebelum dipotong
+    c.innerHTML = icon('heart');
+    const nm = document.createElement('span'); nm.textContent = f.name; c.appendChild(nm); g.appendChild(c);
+  }
+  if (baru) g.appendChild(el('span', 'new', 'BARU'));
+  return g;
 }
-/** Foto yang disembunyikan panitia langsung diturunkan dari layar (tanpa pudar), slotnya diisi foto lain. */
+const posKartu = k => `translate(${(k.x - k.W / 2).toFixed(1)}px,${(k.y - k.H / 2).toFixed(1)}px) rotate(${k.rot.toFixed(2)}deg)`;
+function pasangKartu(k){
+  k.id = k.f.id; k.el = isiFigur(k.f, ukurPolaroid(k.f.a, k.f.strip, LV.q)); k.el.style.left = k.el.style.top = '0'; k.el.style.zIndex = k.z; k.el.style.transform = posKartu(k);
+  $('liveWall').appendChild(k.el); k.f = { id: k.f.id, name: k.f.name, a: k.f.a, strip: k.f.strip };
+}
+/** Animasi yang hasil akhirnya sudah tertulis di style: kalau animasinya terputus, tampilan tetap benar. */
+const KURVA_NAIK = 'cubic-bezier(.23,1,.32,1)', KURVA_TURUN = 'cubic-bezier(.645,.045,.355,1)';   // muncul: ease-out-quint; balik: ease-in-out-cubic
+function gerak(e, dari, ke, opsi){ if (e.animate) try { return e.animate([dari, ke], opsi); } catch(x) {} }
+function hilang(e, ms){ gerak(e, { opacity: 1 }, { opacity: 0 }, { duration: ms, easing: 'ease-out' }); e.style.opacity = 0; setTimeout(() => e.remove(), ms + 60); }
+const lebarDinding = q => { const px = q * 1.25 * Math.min(2, devicePixelRatio || 1); return px <= 400 ? 400 : px <= 640 ? 640 : 1000; };
+
+/** Muat foto untuk dinding berikutnya, yang belum tampil lebih dulu. Paling lama 25 dtk (sinyal lemah: pakai yang sudah termuat). */
+async function muatDinding(){
+  const A = areaDinding(), n = Math.min(LIVE_MAKS, L.pool.length); if (!n) return [];
+  const tampil = new Set(LV.kartu.map(k => k.id));
+  const calon = acakUrut(L.pool.filter(x => !tampil.has(x.id))).concat(acakUrut(L.pool.filter(x => tampil.has(x.id)))).slice(0, n);
+  LV.diminta = n;
+  return muatBanyak(calon, lebarDinding(Math.min(Math.sqrt(A.w * A.h / n), A.h * .46)), 25000);
+}
+/** Ganti seluruh dinding dengan foto yang sudah termuat. */
+async function pasangDinding(muat){
+  const A = areaDinding(), ada = new Set(L.pool.map(x => x.id)), foto = muat.filter(f => ada.has(f.id));   // keburu disembunyikan panitia → buang
+  const kurang = foto.length < LV.diminta * .7;
+  if (!foto.length || (kurang && LV.kartu.length > foto.length)) { LV.segar = Date.now() - LIVE_SEGAR + 30000; return; }   // sinyal putus: dinding lama dipertahankan, coba lagi 30 dtk lagi
+  const lama = LV.kartu; LV.kartu = susunDinding(foto, A);
+  lama.forEach(k => { k.el.style.zIndex = 0; setTimeout(() => hilang(k.el, 400), 1350); });   // yang baru mendarat di atas yang lama → layar tidak pernah kosong
+  const minim = gerakMinim(), jeda = 0, tahap = Math.min(45, 1300 / foto.length);
+  LV.kartu.forEach((k, i) => {
+    k.z = i + 1; pasangKartu(k); const p = posKartu(k);
+    gerak(k.el, { opacity: 0, transform: minim ? p : p + ' scale(1.25)' }, { opacity: 1, transform: p }, { duration: 420, delay: jeda + i * tahap, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+  });
+  $('liveWait').hidden = true; LV.segar = Date.now() - (kurang ? LIVE_SEGAR - 30000 : 0);
+  await tidur(jeda + 1300 + 500);
+}
+/** Foto berikutnya untuk pop-up: foto baru dulu, didahulukan milik tamu yang paling jarang muncul (satu tamu 20 foto tidak menghabiskan
+ *  giliran), lalu acak bergilir. */
+const kunciNama = it => String(it.name || '').trim().toLowerCase();
+function pilihSorot(){
+  const ada = new Map(L.pool.map(x => [x.id, x]));
+  L.fresh = L.fresh.filter(x => ada.has(x.id));
+  if (L.fresh.length) {
+    let b = 0; const kali = x => LV.muncul.get(kunciNama(x)) || 0;
+    L.fresh.forEach((x, i) => { if (kali(x) < kali(L.fresh[b])) b = i; });
+    const it = ada.get(L.fresh.splice(b, 1)[0].id); return { it, dulu: true, baru: !it.t || now() - it.t < 600000 };   // label BARU hanya untuk foto < 10 menit
+  }
+  for (let i = 0; i < 2; i++) {
+    while (LV.kantong.length) { const it = ada.get(LV.kantong.shift()); if (it && (it.id !== LV.akhir || L.pool.length === 1)) return { it, baru: false }; }
+    LV.kantong = acakUrut(L.pool.map(x => x.id));
+  }
+  return null;
+}
+/** Pilih & muat foto pop-up berikutnya. Versi besar lambat (sinyal lemah) → pakai versi kecil yang sudah ada. */
+async function siapkanSorot(){
+  let p = pilihSorot(); if (!p) return null;
+  const dariDinding = k => Object.assign({}, k.f, { img: k.el.querySelector('img').cloneNode() }), k = LV.kartu.find(x => x.id === p.it.id);
+  const besar = muatFoto(p.it, 1000); let kcl = k ? dariDinding(k) : await Promise.race([muatFoto(p.it, lebarDinding(LV.q)), tidur(8000)]);
+  if (!kcl && LV.kartu.length) {   // gagal dimuat (sinyal putus): pop-up foto yang sudah ada di dinding, yang gagal dicoba lagi nanti
+    if (p.dulu && (p.it.gagal = (p.it.gagal || 0) + 1) < 3) L.fresh.push(p.it); else LV.kantong.push(p.it.id);
+    const a = LV.kartu.filter(x => x.id !== LV.akhir), c = (a.length ? a : LV.kartu)[Math.floor(Math.random() * (a.length || 1))]; kcl = dariDinding(c);
+    return { p: { it: { id: c.id, name: c.f.name }, dulu: true, baru: false }, kcl, besar: kcl };
+  }
+  return { p, kcl, besar: await Promise.race([besar, tidur(6000)]) || (kcl && Object.assign({}, kcl, { img: kcl.img.cloneNode() })) };
+}
+async function sorotFoto(){
+  let sp = await (LV.lanjut || siapkanSorot()); LV.lanjut = null;
+  if (sp && !sp.p.dulu && L.fresh.length) { LV.kantong.unshift(sp.p.it.id); sp = await siapkanSorot() || sp; }   // ada foto baru masuk: didahulukan
+  if (!sp) return;
+  const { p, kcl, besar } = sp, it = p.it; let k = LV.kartu.find(x => x.id === it.id), kecil = false;
+  if (!besar || (!k && !kcl) || !L.pool.some(x => x.id === it.id)) return;
+  LV.akhir = it.id; LV.muncul.set(kunciNama(it), (LV.muncul.get(kunciNama(it)) || 0) + 1);
+  if (k && !LV.kartu.includes(k)) return;
+  if (!k) {   // belum ada di dinding → menempati tempat salah satu foto lama
+    const bebas = LV.kartu.filter(x => !x.baru); k = (bebas.length ? bebas : LV.kartu)[Math.floor(Math.random() * (bebas.length || LV.kartu.length))]; if (!k) return;
+    const lama = k.el, u = ukurPolaroid(kcl.a, kcl.strip, LV.q); k.f = kcl; k.W = u.W; k.H = u.H; k.c = u.c; k.baru = p.baru; jepit(k, areaDinding()); pasangKartu(k); kecil = true;
+    gerak(k.el, { opacity: 0 }, { opacity: 1 }, { duration: 300, easing: 'ease-out' }); setTimeout(() => lama.remove(), 340);   // yang baru menutup yang lama dulu, baru yang lama dibuang
+  }
+  const A = areaDinding(), d = ukurPolaroid(besar.a, besar.strip, 1), q = Math.min(A.h * .9 / d.H, A.w * .66 / d.W), u = ukurPolaroid(besar.a, besar.strip, q);
+  const g = isiFigur(besar, u, 'sorot', p.baru); g.setAttribute('aria-hidden', 'true'); const miring = (Math.random() * 3 - 1.5).toFixed(2), minim = gerakMinim();
+  g.style.left = (A.x + A.w / 2 - u.W / 2).toFixed(1) + 'px'; g.style.top = (A.y + A.h / 2 - u.H / 2).toFixed(1) + 'px'; g.style.transform = `rotate(${miring}deg)`;
+  const asal = `translate(${(k.x - A.x - A.w / 2).toFixed(1)}px,${(k.y - A.y - A.h / 2).toFixed(1)}px) rotate(${k.rot.toFixed(2)}deg) scale(${(LV.q / q).toFixed(4)})`;
+  const tengah = g.style.transform, redup = $('liveRedup'), s = LV.sorot = { id: it.id, el: g, k, batal: false };
+  $('liveWall').appendChild(g);
+  if (!minim) gerak(g, { transform: asal }, { transform: tengah }, { duration: LIVE_NAIK, easing: KURVA_NAIK });
+  if (minim || kecil) gerak(g, { opacity: 0 }, { opacity: 1 }, { duration: minim ? 500 : 140, easing: 'ease-out' });
+  gerak(redup, { opacity: 0 }, { opacity: .5 }, { duration: LIVE_NAIK, easing: KURVA_NAIK }); redup.style.opacity = .5;
+  await tidur(LIVE_NAIK); LV.lanjut = siapkanSorot().catch(() => null);   // foto berikutnya dimuat selagi yang ini tampil
+  const sampai = Date.now() + tempo()[1] + (it.src === 'booth' || besar.strip ? LIVE_BOOTH : 0);
+  while (!s.batal && (L.paused || Date.now() < sampai)) await tidur(120);
+  if (s.batal) return;   // disembunyikan panitia saat tampil: sudah diturunkan liveBersihkan
+  gerak(g, { transform: tengah, opacity: 1 }, { transform: minim ? tengah : asal, opacity: minim ? 0 : 1 }, { duration: LIVE_TURUN, easing: KURVA_TURUN });
+  g.style.transform = asal; tutupRedup(LIVE_TURUN);
+  await tidur(LIVE_TURUN - 20);
+  g.remove(); if (LV.sorot === s) LV.sorot = null;
+}
+function tutupRedup(ms){ const r = $('liveRedup'); gerak(r, { opacity: .5 }, { opacity: 0 }, { duration: ms, easing: KURVA_TURUN }); r.style.opacity = 0; }
+/** Foto yang disembunyikan panitia langsung turun, termasuk kalau sedang pop-up; tempatnya diisi saat dinding dibangun ulang sesudahnya. */
 function liveBersihkan(){
-  const ada = new Set(L.pool.map(x => x.id)); let kosong = false;
-  W.slot.forEach(s => { if (s.id && !ada.has(s.id)) { lepasFoto(s, false); kosong = true; } });
-  if (kosong) liveNext();
-  if (!W.slot.some(s => s.fig)) $('liveWait').hidden = false;
+  const ada = new Set(L.pool.map(x => x.id));
+  if (LV.sorot && !ada.has(LV.sorot.id)) { LV.sorot.batal = true; LV.sorot.el.remove(); LV.sorot = null; tutupRedup(250); }
+  const sisa = LV.kartu.filter(k => ada.has(k.id)); if (sisa.length !== LV.kartu.length) { LV.kartu = sisa; LV.segar = 0; }
+  document.querySelectorAll('#liveWall figure').forEach(f => { if (!ada.has(f.dataset.id)) f.remove(); });
+  if (!L.pool.length) $('liveWait').hidden = false;
 }
-async function liveIsiAwal(){   // layar baru dibuka: isi semua slot cepat (jeda 1,2 dtk), tidak menunggu 6 dtk per foto
-  if (!W.slot.length) buatDinding();
-  for (let n = 0; n < W.slot.length && W.slot.some(s => !s.fig); n++) { await liveNext(); await new Promise(r => setTimeout(r, 1200)); }
+/** Satu putaran: bangun dinding kalau perlu, kalau tidak pop-up satu foto. */
+async function livePutar(){
+  if (!L.pool.length) return tidur(800);
+  // dibandingkan dengan jumlah yang DIMINTA, bukan yang berhasil: 1 foto rusak dulu membuat dinding dibangun ulang terus tanpa pop-up
+  const n = Math.min(LIVE_MAKS, L.pool.length), perlu = !LV.segar || n >= Math.max(LV.diminta + 1, LV.diminta * 1.2) || Date.now() - LV.segar > LIVE_SEGAR;
+  if (!LV.kartu.length) { LV.muatan = null; await pasangDinding(await muatDinding()); }
+  else if (LV.muatan && LV.muatan.hasil) { const h = LV.muatan.hasil; LV.muatan = null; await pasangDinding(h); }
+  else {
+    if (perlu && !LV.muatan) { const m = LV.muatan = {}; muatDinding().catch(() => []).then(h => { m.hasil = h; }); }   // dimuat di latar, pop-up jalan terus
+    await sorotFoto();
+  }
+  await tidur(tempo()[2]);
+}
+async function liveMain(){ for (;;) { if (L.paused) { await tidur(250); continue; } try { await livePutar(); } catch(e) { await tidur(1500); } } }
+function liveJudul(){
+  const h = document.querySelector('#livePanel h1'); if (!h) return;
+  const p = C.couple.split('&').map(x => x.trim()); h.textContent = '';
+  if (p.length === 2) { const b = el('span', 'l2'); b.append(el('span', 'amp', '&'), ' ' + p[1]); h.append(el('span', 'l1', p[0]), b); } else h.textContent = C.couple;
 }
 /** Library QR dari cdnjs, dikunci sidik jari (SRI): kalau isinya diubah orang, browser menolak menjalankannya. */
 let QR_P = null;
@@ -3052,10 +3189,12 @@ async function nyalakanLayar(){   // laptop/TV venue jangan sampai tidur di teng
 function startLive(){
   if (L.started) return; L.started = true;
   if (/[?&]qr=0/.test(location.search)) document.querySelector('.live-qr').hidden = true;   // layar ikut di-livestream → QR (berisi kunci) disembunyikan
-  muatQr().then(q => {
+  $('livePanel').classList.toggle('ada-qr', !document.querySelector('.live-qr').hidden); liveJudul();
+  const pasangQr = () => muatQr().then(q => {
     const qr = q(0, 'M'); qr.addData(linkHalaman()); qr.make();
     $('liveQr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true, alt: 'QR untuk membuka Kamera Tamu' });
-  }).catch(() => {});
+  }).catch(() => setTimeout(pasangQr, 15000));   // sinyal lemah: dicoba terus sampai QR muncul
+  pasangQr();
   nyalakanLayar();
   document.addEventListener('visibilitychange', () => { if (!$('viewLive').hidden) nyalakanLayar(); });
   setTimeout(() => $('hint').style.opacity = 0, 8000);
@@ -3064,12 +3203,11 @@ function startLive(){
     e.preventDefault(); L.paused = !L.paused;
     $('hint').style.opacity = 1; $('hint').textContent = L.paused ? 'Dijeda. Spasi untuk lanjut' : 'Lanjut';
   });
-  buatDinding();
-  addEventListener('resize', () => W.slot.forEach(s => { if (s.fig) { ukurFoto(s.fig); jauhkanTeks(s); } }));
-  if (document.fonts) document.fonts.ready.then(() => W.slot.forEach(jauhkanTeks));   // huruf judul selesai dimuat → ukur ulang
-  livePoll().then(liveIsiAwal);
+  let km; const kursor = () => { $('viewLive').classList.remove('diam'); clearTimeout(km); km = setTimeout(() => $('viewLive').classList.add('diam'), 3000); };
+  addEventListener('mousemove', kursor); kursor();   // panah mouse tidak nongol di videotron
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { LV.segar = 0; }, 400); });
+  livePoll(); liveMain();   // halaman album pertama langsung tampil, sisanya menyusul
   setInterval(livePoll, 20000);
-  setInterval(liveNext, 6000);
 }
 
 /* ================= PANITIA (#admin) ================= */
